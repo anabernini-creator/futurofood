@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Enthos",
+    "website": "https://www.enthos.co/",
+    "country": "colombia",
+    "category": "insects",
+    "description_en": "Uses black soldier fly larvae to turn food waste into animal and aquaculture feed.",
+    "description_es": "Convierte residuos de alimentos en alimento animal con larvas de mosca soldado.",
+    "article": "futurofood-article-enthos-insect-protein-from-food-waste-colombia.html",
+    "verified": "2026-12"
+  },
+  {
+    "name": "Solinftec",
+    "website": "https://www.solinftec.com/",
+    "country": "brasil",
+    "category": "tech",
+    "description_en": "Makes field robots and an AI platform for farms; automates sugarcane logistics.",
+    "description_es": "Robots de campo y plataforma de IA para el agro; automatiza la logística de la caña.",
+    "article": "futurofood-article-solinftec-ai-autonomous-robots-sugarcane-fields.html",
+    "verified": "2026-12"
+  },
+  {
+    "name": "TOTVS",
+    "website": "https://www.totvs.com/agro/",
+    "country": "brasil",
+    "category": "tech",
+    "description_en": "Management software company with systems for farms and farm input distributors.",
+    "description_es": "Software de gestión, con sistemas para el campo y para distribuidores de insumos.",
+    "article": "futurofood-article-totvs-doubles-down-on-agtech-with-dedicated-ai-track-at-univ.html",
+    "verified": "2026-12"
+  }
+]
