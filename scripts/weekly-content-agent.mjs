@@ -22,8 +22,10 @@
 // Backfill: --find-videos searches a video for every published article without one.
 // Optional env SKIP_URLS_PATH: file with one source URL per line from earlier
 // review PRs (e.g. discarded ones) so those stories are never proposed again.
+// A run that writes no article fails (exit code 1) and leaves the reason, in
+// Spanish, in GITHUB_OUTPUT: weekly-edition.mjs shows it in the week's notice.
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
@@ -681,6 +683,29 @@ async function findMissingVideos() {
 
 // ---------- rendering ----------
 
+// Ends the run in red, with a reason Ana can read
+function failRun(reason) {
+  const line = reason.replace(/\s+/g, " ").trim().slice(0, 800);
+  console.log(`::error::${line}`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `reason=${line}\n`);
+  process.exitCode = 1;
+}
+
+// Why no draft worked, from the errors of draftArticle()
+export function draftFailureReason(errors) {
+  if (!errors.length) return "Se encontraron noticias, pero ninguna trata de innovación alimentaria en América Latina o su país ya salió la semana pasada.";
+  const api = errors.find((e) => e.startsWith("anthropic_error"));
+  if (api) {
+    const cause = /credit balance/i.test(api) ? "La cuenta de Anthropic no tiene saldo."
+      : /^anthropic_error 40[13]/.test(api) ? "Anthropic rechazó la clave ANTHROPIC_API_KEY."
+      : /^anthropic_error (429|5)/.test(api) ? "El servicio de Anthropic está saturado o con problemas; suele resolverse reintentando más tarde."
+      : "Anthropic devolvió un error.";
+    return `${cause} Detalle: ${api}`;
+  }
+  if (errors.every((e) => e.startsWith("not_latam_foodtech"))) return `Se revisaron ${errors.length} noticias y ninguna encaja con la línea editorial de FuturoFood.`;
+  return `Fallaron los ${errors.length} intentos de redactar un artículo. Último error: ${errors.at(-1)}`;
+}
+
 function readSkipUrls() {
   const path = process.env.SKIP_URLS_PATH;
   if (!path || !existsSync(path)) return [];
@@ -878,8 +903,9 @@ async function main() {
   if (setVideoAt !== -1) return setVideo(process.argv[setVideoAt + 1], process.argv[setVideoAt + 2]);
   const dryRun = process.argv.includes("--dry-run");
   if (!dryRun && !process.env.ANTHROPIC_API_KEY) {
-    console.error("Missing ANTHROPIC_API_KEY env var. Aborting. (use --dry-run to test the feed/verify pipeline without it)");
-    process.exit(1);
+    // (use --dry-run to test the feed/verify pipeline without it)
+    failRun("Falta la clave ANTHROPIC_API_KEY en los secretos del repositorio.");
+    return;
   }
 
   const registry = readRegistry();
@@ -908,7 +934,8 @@ async function main() {
     log(`Only ${verified.length} verified sources found (need ${TARGET_ARTICLES}). Publishing what we have.`);
   }
   if (verified.length === 0) {
-    log("No verifiable sources this run. Exiting without changes.");
+    const down = [...FEED_STATS.values()].filter((n) => n === null).length;
+    failRun(`No se encontró ninguna noticia nueva y verificable. Fuentes consultadas: ${FEED_STATS.size}; no respondieron: ${down}; noticias candidatas: ${candidates.length}.`);
     return;
   }
 
@@ -941,6 +968,7 @@ async function main() {
 
   const newRegistryEntries = [];
 
+  const draftErrors = [];
   let attempts = 0;
   for (const candidate of plan.order) {
     if (newRegistryEntries.length >= TARGET_ARTICLES || attempts++ >= MAX_ATTEMPTS) break;
@@ -949,6 +977,7 @@ async function main() {
       draft = await draftArticle(candidate);
     } catch (e) {
       log("draft failed, skipping", candidate.title, e.message);
+      draftErrors.push(e.message);
       continue;
     }
 
@@ -1008,7 +1037,7 @@ async function main() {
   }
 
   if (newRegistryEntries.length === 0) {
-    log("No articles were successfully drafted this run.");
+    failRun(`No se pudo escribir ningún artículo. ${draftFailureReason(draftErrors)}`);
     return;
   }
 
@@ -1107,6 +1136,6 @@ export function renderReviewSummary(entries, previewBaseUrl, rotation = []) {
 if (process.argv[1] && resolve(process.argv[1]) === __filename) {
   main().catch((e) => {
     console.error("[content-agent] fatal:", e);
-    process.exit(1);
+    failRun(`El agente se detuvo por un error inesperado: ${e.message}`);
   });
 }
