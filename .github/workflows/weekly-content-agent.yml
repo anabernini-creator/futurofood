@@ -8,9 +8,12 @@ on:
 
 # New articles go to a review pull request instead of straight to main.
 # Merging the PR is what publishes them (Cloudflare deploys main).
+# An edition that isn't reviewed by the next Monday is closed, never merged,
+# and doesn't stop the new one (scripts/weekly-edition.mjs).
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: weekly-content-agent
@@ -19,45 +22,34 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
+    outputs:
+      week: ${{ steps.edition.outputs.week }}
+      reason: ${{ steps.edition.outputs.reason || steps.agent.outputs.reason || steps.pr.outputs.reason }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Skip if last week's review is still open
-        id: pending
-        run: |
-          url=$(gh pr list --state open --json headRefName,url \
-            -q '[.[] | select(.headRefName | startswith("content/weekly-"))][0].url // ""')
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          if [ -n "$url" ]; then
-            echo "A weekly review PR is still open: $url — skipping this run."
-            gh pr comment "$url" --body "El agente no preparó artículos nuevos esta semana porque este PR sigue pendiente. Haz *Merge* o *Close* para que la próxima ejecución continúe."
-          fi
-
       - name: Set up Node
-        if: steps.pending.outputs.url == ''
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      # Sources listed in earlier review PRs (including discarded ones) are never
-      # proposed again. PR descriptions survive even after the branch is deleted.
-      - name: Collect sources from earlier review PRs
-        if: steps.pending.outputs.url == ''
-        run: |
-          gh pr list --state closed --limit 100 --json headRefName,body \
-            -q '.[] | select(.headRefName | startswith("content/weekly-")) | .body' \
-            | perl -nle 'print $1 while /\*\*Fuente:\*\* \[[^\]]*\]\(([^)\s]+)\)/g' \
-            | sort -u > "$RUNNER_TEMP/skip-urls.txt"
-          echo "$(wc -l < "$RUNNER_TEMP/skip-urls.txt") source(s) from earlier review PRs"
+      # Closes expired editions, collects the sources already proposed and
+      # checks that this week doesn't have an edition yet.
+      - name: Prepare this week's edition
+        id: edition
+        env:
+          SKIP_URLS_PATH: ${{ runner.temp }}/skip-urls.txt
+        run: node scripts/weekly-edition.mjs prepare
 
       # Link-preview cards are rendered with the runner's Chrome; the emoji font
       # draws the category emoji on the card.
       # Optional: if this fails the agent still runs and uses og-default.jpg.
       - name: Set up preview-card rendering
-        if: steps.pending.outputs.url == ''
+        if: steps.edition.outputs.generate == 'true'
         continue-on-error: true
         run: |
           sudo apt-get update -qq
@@ -65,8 +57,9 @@ jobs:
           npm install --no-save --no-package-lock puppeteer-core@23.11.1
           echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
 
+      # Fails (red run) when there is an error or no article could be written
       - name: Run content agent
-        if: steps.pending.outputs.url == ''
+        if: steps.edition.outputs.generate == 'true'
         id: agent
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -74,19 +67,21 @@ jobs:
           NODE_EXTRA_CA_CERTS: certs/sectigo-dv-r36.pem
           REVIEW_SUMMARY_PATH: ${{ runner.temp }}/review-summary.md
           SKIP_URLS_PATH: ${{ runner.temp }}/skip-urls.txt
+          BRANCH: ${{ steps.edition.outputs.branch }}
         run: |
-          branch="content/weekly-$(date -u +%F)"
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"
           # Cloudflare Pages preview alias: branch name with "/" turned into "-".
-          export PREVIEW_BASE_URL="https://${branch//\//-}.futurofood.pages.dev"
+          export PREVIEW_BASE_URL="https://${BRANCH//\//-}.futurofood.pages.dev"
           node scripts/weekly-content-agent.mjs
 
       - name: Open review pull request
-        if: steps.pending.outputs.url == ''
+        if: steps.edition.outputs.generate == 'true'
+        id: pr
         env:
-          BRANCH: ${{ steps.agent.outputs.branch }}
+          BRANCH: ${{ steps.edition.outputs.branch }}
+          WEEK: ${{ steps.edition.outputs.week }}
           SUMMARY: ${{ runner.temp }}/review-summary.md
         run: |
+          trap 'echo "reason=Los artículos se escribieron, pero no se pudo subir la rama $BRANCH o abrir su PR. Revisa el registro." >> "$GITHUB_OUTPUT"' ERR
           shopt -s nullglob
           git config user.name "FuturoFood Content Agent"
           git config user.email "actions@users.noreply.github.com"
@@ -95,12 +90,36 @@ jobs:
           article_files=(futurofood-article-*.html og/*.jpg og/en/*.jpg)
           [ ${#article_files[@]} -gt 0 ] && git add "${article_files[@]}"
           if git diff --cached --quiet; then
-            echo "No new articles this run."
-            exit 0
+            echo "reason=El agente terminó sin cambios: no hay artículos para revisar." >> "$GITHUB_OUTPUT"
+            echo "::error::El agente terminó sin cambios: no se abre un PR vacío."
+            exit 1
           fi
           git switch -c "$BRANCH"
           git commit -m "content: weekly food-tech news roundup"
           git push --force -u origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" \
-            --title "Artículos de la semana — $(date -u +%F)" \
+            --title "Artículos de la semana — $WEEK" \
             --body-file "$SUMMARY"
+
+  # One issue per week, assigned to Ana: edition ready, or what failed and how
+  # to retry. A separate job, so it also runs if the first one dies.
+  notice:
+    needs: publish
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Create or update this week's notice
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEEK: ${{ needs.publish.outputs.week }}
+          REASON: ${{ needs.publish.outputs.reason }}
+        run: node scripts/weekly-edition.mjs notify
