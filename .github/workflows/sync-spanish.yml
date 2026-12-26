@@ -1,13 +1,13 @@
 name: Sync Spanish pages
 
 # The English pages are the source of the site. scripts/build-i18n.mjs writes
-# the Spanish pages (es/), hreflang links and sitemap.xml from them. The
+# the Spanish pages (es/), hreflang links, sitemap.xml and the RSS feeds from them. The
 # weekly agent already runs it; this keeps es/ in step when an English page
 # is edited by hand.
 on:
   push:
     branches: [main]
-    paths-ignore: ["es/**", "sitemap.xml"]
+    paths-ignore: ["es/**", "sitemap.xml", "rss.xml"]
   workflow_dispatch:
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
           fi
           git config user.name "FuturoFood Build"
           git config user.email "actions@users.noreply.github.com"
-          git add -A es sitemap.xml ./*.html
+          git add -A es sitemap.xml rss.xml ./*.html
           git commit -m "build: sync Spanish pages (es/) and sitemap"
           git push
           echo "Spanish pages updated: $(git show --stat --format= HEAD | tail -1)" >> "$GITHUB_STEP_SUMMARY"

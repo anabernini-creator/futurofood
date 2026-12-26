@@ -31,7 +31,7 @@ const ARCHIVE_POOL = 24; // cards in the HTML (page weight on phones)
 
 const EMOJI = { lab: "🧬", regen: "🌱", insects: "🦗", tech: "🤖", water: "💧", ancestral: "🌽" };
 
-const decode = (s) => String(s)
+export const decode = (s) => String(s)
   .replace(/<[^>]+>/g, "")
   .replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
   .replace(/\s+/g, " ").trim();

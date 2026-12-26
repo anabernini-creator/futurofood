@@ -3,6 +3,8 @@
 
 User-agent: *
 Allow: /
+# Cloudflare internal links (not pages): Search Console reported them as 4xx
+Disallow: /cdn-cgi/
 
 # Allow Google AdsBot (for ads review, if needed)
 User-agent: AdsBot-Google
