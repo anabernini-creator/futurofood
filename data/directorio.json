@@ -2,7 +2,8 @@
   {
     "name": "Enthos",
     "website": "https://enthos.co",
-    "country": "colombia",
+    "region": "America Latina",
+    "pais": "Colombia",
     "category": "insects",
     "description_en": "Uses black soldier fly larvae to turn food waste into animal and aquaculture feed.",
     "description_es": "Convierte residuos de alimentos en alimento animal con larvas de mosca soldado.",
@@ -12,7 +13,8 @@
   {
     "name": "Solinftec",
     "website": "https://www.solinftec.com/",
-    "country": "brasil",
+    "region": "America Latina",
+    "pais": "Brasil",
     "category": "tech",
     "description_en": "Makes field robots and an AI platform for farms; automates sugarcane logistics.",
     "description_es": "Robots de campo y plataforma de IA para el agro; automatiza la logística de la caña.",

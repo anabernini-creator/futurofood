@@ -2,3 +2,6 @@
 .wrangler/
 .claude/
 node_modules/
+
+# Plan de negocio privado: vive en la compu y en Claude, no en GitHub publico ni en la web
+docs/plan-crecimiento-futurofood.md

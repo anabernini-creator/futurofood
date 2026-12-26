@@ -1,11 +1,12 @@
 // Cloudflare Pages Function — POST /api/directory-inquiry
-// Emails "List your company" requests from /startups to FuturoFood's inbox,
+// Emails the submissions of the form in /startups to FuturoFood's inbox: a
+// startup listing itself ("listing") or someone recommending one ("nomination"),
 // through the same futurofood-mailer Worker (MAILER_TOKEN) as the sponsor form
-// (sponsor-inquiry.js). Reply-To is the contact. Nothing is stored or
-// published: a company is listed only when someone adds it by hand to
+// (sponsor-inquiry.js). Reply-To is the sender. Nothing is stored or
+// published: a startup is listed only when someone adds it by hand to
 // data/directorio.json.
 
-import { COUNTRIES, CATEGORIES } from "../../scripts/directory-options.mjs";
+import { REGIONS, COUNTRIES, CATEGORIES, regionOf } from "../../scripts/directory-options.mjs";
 
 const MAILER_URL = "https://futurofood-mailer.anabernini.workers.dev";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -46,6 +47,7 @@ export async function onRequestPost({ request, env }) {
   // Answer "ok" so they don't retry, but send nothing.
   if (body?.fax || !(Number(body?.elapsed_ms) >= MIN_FILL_MS)) return json({ ok: true }, 200);
 
+  const nomination = body.type === "nomination";
   const company = field(body, "company", 120);
   const description = field(body, "description", 600);
   const name = field(body, "name", 100);
@@ -54,38 +56,56 @@ export async function onRequestPost({ request, env }) {
   const country = Object.hasOwn(COUNTRIES, body?.country) ? COUNTRIES[body.country] : null;
   const category = Object.hasOwn(CATEGORIES, body?.category) ? CATEGORIES[body.category] : null;
 
-  if (!company || !name || !country || !category || !description || description.length < 10) return json({ ok: false, error: "missing_fields" }, 400);
+  if (!company || !name) return json({ ok: false, error: "missing_fields" }, 400);
+  if (!nomination && (!country || !category)) return json({ ok: false, error: "missing_fields" }, 400);
+  if (!nomination && (!description || description.length < 10)) return json({ ok: false, error: "missing_description" }, 400);
   if (!website) return json({ ok: false, error: "invalid_website" }, 400);
   if (!email || !EMAIL_RE.test(email)) return json({ ok: false, error: "invalid_email" }, 400);
-  if (body.consent !== true) return json({ ok: false, error: "missing_consent" }, 400);
+  if (!nomination && body.consent !== true) return json({ ok: false, error: "missing_consent" }, 400);
 
   const token = env.MAILER_TOKEN?.trim();
   if (!token) return json({ ok: false, error: "not_configured" }, 503);
 
-  const text = [
-    "Nueva solicitud para el Directorio FuturoFood (futurofood.com/startups)",
+  const siteLang = `Idioma del sitio: ${body.lang === "es" ? "español" : "inglés"}`;
+  const closing = [
     "",
-    `Empresa:   ${company}`,
-    `País:      ${country.es}`,
+    "— No se ha publicado nada. Para incluirla, verifica los datos y agrega una entrada en data/directorio.json.",
+    "— Responde a este correo para contestarle directamente a quien lo envió.",
+  ];
+  const subject = nomination ? `Directorio, recomendación: ${company}` : `Directorio, inscripción: ${company} (${country.es})`;
+  const text = (nomination ? [
+    "Alguien recomienda una startup para el Directorio FuturoFood (futurofood.com/startups)",
+    "",
+    `Startup:   ${company}`,
     `Sitio web: ${website}`,
+    "",
+    `La recomienda: ${name}`,
+    `Correo:        ${email}`,
+    siteLang,
+    ...closing,
+  ] : [
+    "Una startup quiere inscribirse en el Directorio FuturoFood (futurofood.com/startups)",
+    "",
+    `Startup:   ${company}`,
+    `Sitio web: ${website}`,
+    `País:      ${country.es}`,
+    `Región:    ${REGIONS[regionOf(body.country)].es}`,
     `Categoría: ${category.es}`,
     `Contacto:  ${name}`,
     `Correo:    ${email}`,
-    `Idioma del sitio: ${body.lang === "es" ? "español" : "inglés"}`,
+    siteLang,
     "Acepta que FuturoFood verifique la información: sí",
     "",
     "Descripción:",
     description,
-    "",
-    "— No se ha publicado nada. Para incluirla, verifica los datos y agrega una entrada en data/directorio.json.",
-    "— Responde a este correo para contestarle directamente.",
-  ].join("\n");
+    ...closing,
+  ]).join("\n");
 
   try {
     const res = await fetch(MAILER_URL, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ subject: `Directorio: ${company} (${country.es})`, text, reply_to: email }),
+      body: JSON.stringify({ subject, text, reply_to: email }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.ok) return json({ ok: true }, 200);
