@@ -1,0 +1,37 @@
+name: IndexNow
+
+# When Ana merges a weekly review PR (content/weekly-*), tells Bing and the
+# other IndexNow search engines about the new articles, once they are live.
+# Run by hand, it sends every page in the sitemap.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'content/weekly-'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Notify search engines
+        env:
+          BASE_REGISTRY_REF: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/indexnow.mjs ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}

@@ -15,7 +15,8 @@
 // company directory (data/directorio.json).
 // It also keeps, in the English sources: the canonical URL, hreflang
 // alternates (en, es, x-default → English), robots max-image-preview:large and
-// the EN/ES switch links. And it regenerates sitemap.xml with both languages.
+// the EN/ES switch links. And it regenerates sitemap.xml with both languages
+// and the RSS feeds (build-feed.mjs), linked from every page's <head>.
 //
 //   node scripts/build-i18n.mjs          # rebuild es/, hreflang and sitemap
 //
@@ -26,6 +27,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync
 import { execFileSync } from "node:child_process";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildFeeds } from "./build-feed.mjs";
 import { buildHome } from "./build-home.mjs";
 import { buildArchive } from "./build-archive.mjs";
 import { buildRelated } from "./build-related.mjs";
@@ -156,6 +158,8 @@ function headLinks(path) {
   ].join("\n");
 }
 
+const FEED_LINK = `<link rel="alternate" type="application/rss+xml" title="FuturoFood" href="/rss.xml" data-es-title="FuturoFood en español" data-es-href="/es/rss.xml"/>`;
+
 export function normalizeEnglish(html, page) {
   const { path } = page;
   // canonical + alternates, together where the canonical was (or after <title>)
@@ -166,6 +170,9 @@ export function normalizeEnglish(html, page) {
       ? html.replace(/<link rel="canonical"[^>]*\/>/, block)
       : html.replace(/(<title\b[^>]*>[^<]*<\/title>\n)/, `$1${block}\n`);
   }
+  // RSS feed (the Spanish page gets es/rss.xml)
+  html = html.replace(/<link rel="alternate" type="application\/rss\+xml"[^>]*\/>\n?/g, "");
+  html = html.replace(/(<title\b[^>]*>[^<]*<\/title>\n)/, (m) => `${m}${FEED_LINK}\n`);
   // Google Discover: allow large image previews
   const robots = html.match(/<meta name="robots" content="([^"]*)"\/>/);
   if (robots) {
@@ -397,6 +404,7 @@ export function buildSite({ root = ROOT, log = console.log } = {}) {
   const sitemapPath = join(root, "sitemap.xml");
   const sitemap = renderSitemap(pages, root);
   if (!existsSync(sitemapPath) || readFileSync(sitemapPath, "utf8") !== sitemap) { writeFileSync(sitemapPath, sitemap); changed++; }
+  changed += buildFeeds({ root, log });
   log(`[i18n] ${Object.keys(pages).length} pages → es/, sitemap.xml (${changed} file(s) updated)`);
   return changed;
 }
