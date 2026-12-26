@@ -76,6 +76,7 @@ test("a startup from any country can list itself", async () => {
   assert.equal(status, 200);
   assert.equal(mail.subject, "Directorio, inscripción: Demo (Japón)");
   assert.equal(mail.reply_to, "a@demo.org");
+  assert.equal(mail.from_name, "FuturoFood Directorio");
   assert.match(mail.text, /Región: +Internacional[\s\S]*No se ha publicado nada/);
 });
 test("a recommendation needs only the startup and who sends it", async () => {
@@ -84,6 +85,18 @@ test("a recommendation needs only the startup and who sends it", async () => {
   assert.equal(mail.subject, "Directorio, recomendación: Demo");
   assert.equal(mail.reply_to, "luis@x.org");
   assert.match(mail.text, /https:\/\/demo\.org\/[\s\S]*La recomienda: Luis[\s\S]*luis@x\.org[\s\S]*No se ha publicado nada/);
+});
+test("the mailer shows the Directory's name; sponsor emails keep theirs", async () => {
+  const worker = (await import(`data:text/javascript,${encodeURIComponent(readFileSync(join(ROOT, "workers/mailer/index.js"), "utf8"))}`)).default;
+  const from = async (extra) => {
+    let message;
+    const request = new Request("https://m.dev", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ subject: "s", text: "t", ...extra }) });
+    const res = await worker.fetch(request, { MAILER_TOKEN: "t", EMAIL: { send: async (m) => { message = m; return {}; } } });
+    assert.equal(res.status, 200);
+    return message.from;
+  };
+  assert.deepEqual(await from({ from_name: "FuturoFood Directorio" }), { email: "patrocinadores@futurofood.com", name: "FuturoFood Directorio" });
+  assert.equal(await from({}), "patrocinadores@futurofood.com");
 });
 test("incomplete or spam submissions send nothing", async () => {
   const cases = [

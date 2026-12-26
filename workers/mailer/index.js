@@ -1,7 +1,8 @@
-// futurofood-mailer: POST { subject, text, reply_to } with
+// futurofood-mailer: POST { subject, text, reply_to, from_name } with
 // "Authorization: Bearer <MAILER_TOKEN>" → emails Ana from
-// patrocinadores@futurofood.com. Called by the Pages Function
-// /api/sponsor-inquiry (Pages Functions can't use the email binding).
+// patrocinadores@futurofood.com; from_name is the name the inbox shows.
+// Called by the Pages Functions /api/sponsor-inquiry and
+// /api/directory-inquiry (Pages Functions can't use the email binding).
 
 const FROM = "patrocinadores@futurofood.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,6 +30,8 @@ export default {
     if (typeof body.reply_to === "string" && EMAIL_RE.test(body.reply_to) && body.reply_to.length <= 200) {
       message.replyTo = body.reply_to;
     }
+    const name = typeof body.from_name === "string" ? body.from_name.replace(/[^\p{L}\p{N} .-]/gu, "").trim().slice(0, 60) : "";
+    if (name) message.from = { email: FROM, name };
     try {
       const sent = await env.EMAIL.send(message);
       return Response.json({ ok: true, id: sent?.messageId || null });

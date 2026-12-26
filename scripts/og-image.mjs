@@ -9,6 +9,7 @@
 //
 //   node scripts/og-image.mjs                      # every futurofood-article*.html
 //   node scripts/og-image.mjs futurofood-article-x.html …
+//   node scripts/og-image.mjs startups.html        # the Directory's own card
 //
 // Needs Chrome (CHROME_PATH, /usr/bin/google-chrome on GitHub runners, or the
 // macOS app) and puppeteer-core. Without them pages keep og-default.jpg.
@@ -96,6 +97,38 @@ p{margin-top:20px;font-family:'DM Sans',system-ui,sans-serif;font-size:25px;line
 </div>
 <div class="media"><span class="emoji">${escapeHtml(category.emoji)}</span></div>
 </body></html>`;
+}
+
+// The Directory's card: og/directorio.jpg and og/en/directorio.jpg. Its tags are
+// written by hand in startups.html.
+const DIRECTORY = {
+  es: { title: "Directorio Futuro<em>Food</em>", line: "Inscribe tu startup gratis" },
+  en: { title: "Futuro<em>Food</em> Directory", line: "List your startup for free" },
+};
+function directoryHtml(lang) {
+  const { title, line } = DIRECTORY[lang];
+  return cardHtml({ title: "", excerpt: "", category: { emoji: "🌱", [lang]: "" } }, lang)
+    .replace("</style>", `h1{margin-top:auto;font-size:92px!important;line-height:1!important;overflow:visible}h1 em{font-style:normal;color:#4ADE80}
+.line{align-self:flex-start;margin-top:36px;background:#4ADE80;color:#0A0F0A;font-family:'DM Sans',system-ui,sans-serif;font-weight:700;font-size:36px;line-height:1.2;padding:14px 26px}</style>`)
+    .replace("DM+Sans:wght@400", "DM+Sans:wght@400;700")
+    .replace(/<div class="logo">[\s\S]*?<div class="site">[^<]*<\/div>/, `<h1>${title}</h1><div class="line">${line}</div><div class="site">futurofood.com</div>`);
+}
+export async function renderDirectoryCards(log = console.log) {
+  const puppeteer = (await import("puppeteer-core")).default;
+  const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ["--no-sandbox"] });
+  try {
+    for (const [lang, file] of [["es", "og/directorio.jpg"], ["en", "og/en/directorio.jpg"]]) {
+      const page = await browser.newPage();
+      await page.setViewport({ width: 1200, height: 630 });
+      await page.setContent(directoryHtml(lang), { waitUntil: "networkidle0" });
+      await page.evaluate(() => document.fonts.ready.then(() => {}));
+      await page.screenshot({ path: join(ROOT, file), type: "jpeg", quality: 88 });
+      await page.close();
+      log(`[og] ${file}`);
+    }
+  } finally {
+    await browser.close();
+  }
 }
 
 function chromePath() {
@@ -199,8 +232,9 @@ export async function updateOgCards(files, log = console.log) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  const files = args.length ? args : readdirSync(ROOT).filter((f) => /^futurofood-article.*\.html$/.test(f)).sort();
-  updateOgCards(files).catch((e) => {
+  const files = args.length ? args.filter((f) => f !== "startups.html") : readdirSync(ROOT).filter((f) => /^futurofood-article.*\.html$/.test(f)).sort();
+  const directory = args.includes("startups.html") ? renderDirectoryCards() : Promise.resolve();
+  directory.then(() => files.length && updateOgCards(files)).catch((e) => {
     console.error("[og] fatal:", e);
     process.exit(1);
   });

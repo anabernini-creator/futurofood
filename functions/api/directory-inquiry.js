@@ -105,7 +105,7 @@ export async function onRequestPost({ request, env }) {
     const res = await fetch(MAILER_URL, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ subject, text, reply_to: email }),
+      body: JSON.stringify({ subject, text, reply_to: email, from_name: "FuturoFood Directorio" }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.ok) return json({ ok: true }, 200);

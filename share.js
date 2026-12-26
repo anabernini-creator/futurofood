@@ -1,7 +1,8 @@
 /*
- * FuturoFood sharing — article pages, the blog and the home page.
+ * FuturoFood sharing — article pages, the blog, the home page and the Directory.
  *
- *   [data-share="whatsapp|x|linkedin|copy"]  links/buttons for the current article
+ *   [data-share="whatsapp|x|linkedin|facebook|copy"]  links/buttons for the current
+ *                                            page (article, or one listed in PAGES)
  *   [data-share-native]                      "Share" button: the phone's share sheet
  *                                            (navigator.share), or our menu if the
  *                                            browser has none
@@ -13,8 +14,8 @@
  *                                            rest of the visit)
  *
  * Every shared URL carries utm_source=<channel>&utm_medium=share and
- * utm_campaign=article (article page) or card (blog/home cards), so signups
- * are attributed in Beehiiv. Links point to the page in the language being
+ * utm_campaign=article (article page), card (blog/home cards) or directorio
+ * (/startups), so signups are attributed in Beehiiv. Links point to the page in the language being
  * read (English at the root, Spanish under /es/), except WhatsApp: its
  * message is in Spanish, so it always links to the /es/ page. Link clicks are tracked by analytics.js through
  * [data-share]; native-sheet shares are announced with the "ff:share" event.
@@ -53,21 +54,37 @@
       'utm_source=' + source + '&utm_medium=share&utm_campaign=' + campaign;
   }
 
-  // t = { url, titleEs, titleShown, campaign }
+  // Pages that are not articles, with their own message (the link goes after it).
+  // WhatsApp always uses the Spanish one; X and the phone's sheet, the page's language.
+  var PAGES = {
+    '/startups': {
+      campaign: 'directorio',
+      es: '🌱 Mira el Directorio FuturoFood: startups de alimentos y agricultura de todo el mundo, con foco en América Latina. Inscribirse es gratis:',
+      en: '🌱 Take a look at the FuturoFood Directory: food and farming startups from all over the world, with a focus on Latin America. Listing is free:',
+    },
+  };
+
+  // t = { url, titleEs, titleShown, campaign, page? (entry of PAGES) }
   function links(t) {
     var enc = encodeURIComponent;
     return {
-      whatsapp: 'https://wa.me/?text=' + enc('Mira este artículo de FuturoFood: ' + t.titleEs + ' ' + withUtm(spanishUrl(t.url), 'whatsapp', t.campaign)),
-      x: 'https://twitter.com/intent/tweet?text=' + enc(t.titleShown) + '&url=' + enc(withUtm(t.url, 'x', t.campaign)),
+      whatsapp: 'https://wa.me/?text=' + enc((t.page ? t.page.es : 'Mira este artículo de FuturoFood: ' + t.titleEs) + ' ' + withUtm(spanishUrl(t.url), 'whatsapp', t.campaign)),
+      x: 'https://twitter.com/intent/tweet?text=' + enc(t.page ? messageShown(t.page) : t.titleShown) + '&url=' + enc(withUtm(t.url, 'x', t.campaign)),
       linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(withUtm(t.url, 'linkedin', t.campaign)),
+      facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + enc(withUtm(t.url, 'facebook', t.campaign)),
       copy: withUtm(t.url, 'copy_link', t.campaign),
     };
   }
+  function messageShown(page) { return isEs() ? page.es : page.en; }
 
-  function articleTarget() {
+  // The page being read: one of PAGES or an article
+  function pageTarget() {
+    var path = cleanPath(location.pathname);
+    var page = PAGES[path.replace(/^\/es(?=\/)/, '')];
+    if (page) return { url: SITE + path, titleEs: document.title, titleShown: document.title, campaign: page.campaign, page: page };
     var h1 = document.querySelector('h1.article-title');
     return {
-      url: SITE + cleanPath(location.pathname),
+      url: SITE + path,
       titleEs: h1 ? textIn(h1, 'es') : document.title,
       titleShown: h1 ? textIn(h1, document.documentElement.lang) : document.title,
       campaign: 'article',
@@ -144,11 +161,13 @@
       '<a role="menuitem" class="share-menu-item share-menu-wa" data-share="whatsapp" target="_blank" rel="noopener">WhatsApp</a>' +
       '<a role="menuitem" class="share-menu-item" data-share="x" target="_blank" rel="noopener">X</a>' +
       '<a role="menuitem" class="share-menu-item" data-share="linkedin" target="_blank" rel="noopener">LinkedIn</a>' +
+      (t.page ? '<a role="menuitem" class="share-menu-item" data-share="facebook" target="_blank" rel="noopener">Facebook</a>' : '') +
       '<button role="menuitem" type="button" class="share-menu-item" data-share="copy">' + (es ? '⎘ Copiar enlace' : '⎘ Copy link') + '</button>';
     menu.dataset.shareContext = t.campaign;
     menu.querySelector('[data-share="whatsapp"]').href = l.whatsapp;
     menu.querySelector('[data-share="x"]').href = l.x;
     menu.querySelector('[data-share="linkedin"]').href = l.linkedin;
+    if (t.page) menu.querySelector('[data-share="facebook"]').href = l.facebook;
     menu.querySelector('[data-share="copy"]').addEventListener('click', function (e) { copy(l.copy, e.currentTarget); });
     menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setTimeout(closeMenu, 0); }); });
     document.body.appendChild(menu);
@@ -177,7 +196,7 @@
     if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
       navigator.share({
         title: t.titleShown,
-        text: isEs() ? 'Mira este artículo de FuturoFood: ' + t.titleEs : 'Read this FuturoFood story: ' + t.titleShown,
+        text: t.page ? messageShown(t.page) : isEs() ? 'Mira este artículo de FuturoFood: ' + t.titleEs : 'Read this FuturoFood story: ' + t.titleShown,
         url: withUtm(t.url, 'share_sheet', t.campaign),
       }).then(function () { announce('share_sheet', t.campaign); }).catch(function () {});
     } else {
@@ -220,22 +239,22 @@
   }
 
   function init() {
-    var t = articleTarget();
-    // Static article buttons
+    var t = pageTarget();
+    // Static buttons of the page
     document.querySelectorAll('[data-share]').forEach(function (el) {
       var channel = el.getAttribute('data-share');
       if (channel === 'copy') {
-        el.addEventListener('click', function () { copy(links(articleTarget()).copy, el); });
+        el.addEventListener('click', function () { copy(links(pageTarget()).copy, el); });
       } else if (links(t)[channel]) {
         el.href = links(t)[channel];
         el.target = '_blank';
         el.rel = 'noopener';
         // Refresh on click so X uses the title in the language currently shown
-        el.addEventListener('click', function () { el.href = links(articleTarget())[channel]; });
+        el.addEventListener('click', function () { el.href = links(pageTarget())[channel]; });
       }
     });
     document.querySelectorAll('[data-share-native]').forEach(function (btn) {
-      btn.addEventListener('click', function () { share(btn, articleTarget()); });
+      btn.addEventListener('click', function () { share(btn, pageTarget()); });
     });
     // Card share buttons (blog and home); the card's own link must not open
     document.addEventListener('click', function (e) {
