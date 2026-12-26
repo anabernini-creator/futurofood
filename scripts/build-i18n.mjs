@@ -11,7 +11,8 @@
 // for the scripts that need both (share.js, the blog search).
 //
 // First it refreshes the home page from the newest stories (build-home.mjs),
-// the newsletter archive and the "Related Stories" of every article.
+// the newsletter archive, the "Related Stories" of every article and the
+// company directory (data/directorio.json).
 // It also keeps, in the English sources: the canonical URL, hreflang
 // alternates (en, es, x-default → English), robots max-image-preview:large and
 // the EN/ES switch links. And it regenerates sitemap.xml with both languages.
@@ -28,6 +29,7 @@ import { fileURLToPath } from "node:url";
 import { buildHome } from "./build-home.mjs";
 import { buildArchive } from "./build-archive.mjs";
 import { buildRelated } from "./build-related.mjs";
+import { buildDirectory } from "./build-directory.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://futurofood.com";
@@ -40,6 +42,7 @@ const STATIC_PAGES = {
   "futurofood.html": { path: "/" },
   "futurofood-blog.html": { path: "/futurofood-blog", sitemap: ["daily", "0.9"] },
   "futurofood-about.html": { path: "/futurofood-about", sitemap: ["monthly", "0.7"] },
+  "startups.html": { path: "/startups", sitemap: ["weekly", "0.7"] },
   "patrocinadores.html": { path: "/patrocinadores", sitemap: ["monthly", "0.6"] },
   "futurofood-privacy.html": { path: "/futurofood-privacy", sitemap: ["yearly", "0.3"] },
   "futurofood-terms.html": { path: "/futurofood-terms", sitemap: ["yearly", "0.3"] },
@@ -373,6 +376,8 @@ export function buildSite({ root = ROOT, log = console.log } = {}) {
   buildArchive({ root, log });
   // "Related Stories" on every article page (same country/topic first)
   buildRelated({ root, log });
+  // Company directory (/startups), from data/directorio.json
+  buildDirectory({ root, log });
   const pages = sitePages(root);
   const esDir = join(root, ES_DIR);
   mkdirSync(esDir, { recursive: true });
