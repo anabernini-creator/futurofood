@@ -4,8 +4,8 @@
  * <head> and already measures engagement time, views per session, traffic
  * source / medium (including the utm_* tags on shared links) and bounce rate.
  *
- *   share   { method: whatsapp | x | linkedin | copy | share_sheet,
- *             content_type: article | card }               — share buttons, the
+ *   share   { method: whatsapp | x | linkedin | facebook | copy | share_sheet,
+ *             content_type: article | card | directorio }  — share buttons, the
  *             phone's share sheet, and blog/home card share menus
  *   sign_up { method: newsletter, placement: inline | exit_intent | mobile_bar }
  *   popup_view / popup_close { popup: exit_intent }       — capture.js popup
@@ -20,8 +20,8 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-share]');
     if (!el) return;
-    var menu = el.closest('.share-menu');
-    track('share', { method: el.getAttribute('data-share'), content_type: (menu && menu.dataset.shareContext) || 'article' });
+    var context = el.closest('[data-share-context]'); // share menu or Directory block
+    track('share', { method: el.getAttribute('data-share'), content_type: (context && context.dataset.shareContext) || 'article' });
   });
   // WhatsApp Channel button (wa-channel.css). It opens in a new tab, so the
   // beacon transport is only a safeguard.

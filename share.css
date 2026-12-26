@@ -104,3 +104,11 @@ a.share-wa.share-top-btn:hover{background:#1EBE5B;border-color:#1EBE5B;color:#0A
 /* Article byline links to the About page (who reviews each story) */
 a.meta-author{text-decoration:none;color:inherit}
 a.meta-author:hover .author-name,a.meta-author:focus-visible .author-name{color:#4ADE80}
+
+/* ── Directory (/startups): the same row under the intro and by the form ── */
+.share-dir{margin:2rem 0 0}
+.share-dir .share-top-label{width:100%;font-size:.68rem;color:#4ADE80;margin-bottom:.2rem}
+.share-dir .share-top-btn{min-height:44px}
+/* "Share" opens the phone's own menu: only useful on touch screens */
+.share-top-btn[data-share-native]{display:none}
+@media(pointer:coarse){.share-top-btn[data-share-native]{display:inline-flex}}
