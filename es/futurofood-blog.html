@@ -553,6 +553,7 @@ footer{
   *{transition-duration:0ms!important}
 }
 
+#topics{scroll-margin-top:120px}
 .card-source-link{color:var(--green);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .card-source-link:hover{color:var(--leaf)}
 </style>
@@ -1273,6 +1274,13 @@ function updateTagCounts() {
   if (initialTopic && /^[a-z]+$/.test(initialTopic) && document.querySelector(`.filter-btn[data-tag="${initialTopic}"]`)) {
     activeTag = initialTopic;
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.tag === initialTopic));
+    // after the first render: show the filtered list and its active button (the bar scrolls sideways on phones)
+    requestAnimationFrame(() => {
+      document.getElementById('topics').scrollIntoView();
+      const btn = document.querySelector('.filter-btn.active');
+      const bar = btn && btn.parentElement;
+      if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2;
+    });
   }
   searchBox.addEventListener('input', () => applyFilters(true));
   document.getElementById('pager-prev').addEventListener('click', () => goToStaticPage(-1));
