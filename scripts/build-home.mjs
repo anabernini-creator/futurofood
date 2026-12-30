@@ -250,7 +250,7 @@ export function renderHome(html, stories, coverHtml) {
   html = html.replace(/(<section class="articles-section archive-section"[^>]*?)(?: hidden)?>/, (_, open) => `${open}${archive.length ? "" : " hidden"}>`);
 
   // Real story counts per topic
-  html = html.replace(/(<div class="topic"[^>]*data-tag="([a-z]+)"[^>]*>[\s\S]*?<span class="topic-count eyebrow")[^>]*>[^<]*(<\/span>)/g, (m, start, tag, end) => {
+  html = html.replace(/(<(?:div|a) class="topic"[^>]*data-tag="([a-z]+)"[^>]*>[\s\S]*?<span class="topic-count eyebrow")[^>]*>[^<]*(<\/span>)/g, (m, start, tag, end) => {
     const n = stories.filter((s) => s.tag === tag).length;
     return `${start} data-es="${n} ${n === 1 ? "historia" : "historias"}">${n} ${n === 1 ? "story" : "stories"}${end}`;
   });

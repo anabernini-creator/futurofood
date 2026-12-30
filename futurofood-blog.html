@@ -53,6 +53,7 @@
 <link rel="stylesheet" href="consent.css?v=1"/>
 <link rel="stylesheet" href="wa-channel.css?v=2"/>
 <link rel="stylesheet" href="dir-cta.css?v=1"/>
+<link rel="stylesheet" href="mobile-nav.css?v=1"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
@@ -552,6 +553,9 @@ footer{
   *{transition-duration:0ms!important}
 }
 
+#topics{scroll-margin-top:120px}
+.card-source-link{color:var(--green);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.card-source-link:hover{color:var(--leaf)}
 </style>
 </head>
 <body>
@@ -894,7 +898,7 @@ footer{
         <h3 class="card-title" data-es="Osa Conservation ayudará a 350 agricultores costarricenses a adoptar la agricultura regenerativa en AmistOsa">Osa Conservation will help 350 Costa Rican farmers adopt regenerative farming in AmistOsa</h3>
         <p class="card-excerpt" data-es="Con una donación de tres años de la Fundación Walmart, el proyecto Farms for Nature de Osa Conservation dará a 350 agricultores del paisaje AmistOsa, en el sur de Costa Rica, planes de agricultura regenerativa a la medida, con el objetivo de aumentar la productividad y capturar carbono.">With a three-year Walmart Foundation grant, Osa Conservation's Farms for Nature project will give 350 farmers in southern Costa Rica's AmistOsa landscape tailored regenerative farming plans, aiming to raise productivity and store carbon.</p>
         <div class="card-bottom">
-          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: Osa Conservation">Source: Osa Conservation</span></span>
+          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: Osa Conservation">Source: Osa Conservation</span> · <a class="card-source-link" href="https://osaconservation.org/2025/03/25/advancing-regenerative-agriculture-in-costa-rica/" target="_blank" rel="noopener" data-es="Ver fuente ↗">View source ↗</a></span>
           <span class="tag tag-regen" data-es="Regenerativo">Regenerative</span>
         </div>
       </div>
@@ -912,7 +916,7 @@ footer{
         <h3 class="card-title" data-es="El Banco Mundial destina un préstamo de $120M a la agricultura sostenible en Costa Rica">World Bank commits $120M loan to sustainable agriculture in Costa Rica</h3>
         <p class="card-excerpt" data-es="El financiamiento respalda la Política Pública para el Sector Agropecuario 2023–2032 de Costa Rica, incluyendo pagos por captura de carbono en las cadenas de café, ganadería y caña de azúcar.">The financing supports Costa Rica's Public Policy for the Agricultural Sector 2023–2032, including payments for carbon capture in coffee, livestock, and sugarcane production chains.</p>
         <div class="card-bottom">
-          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: Banco Mundial">Source: World Bank</span></span>
+          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: Banco Mundial">Source: World Bank</span> · <a class="card-source-link" href="https://www.worldbank.org/en/news/press-release/2025/04/30/banco-mundial-costa-rica-impulsan-agricultura-sostenible-competitiva" data-es-href="https://www.bancomundial.org/es/news/press-release/2025/04/30/banco-mundial-costa-rica-impulsan-agricultura-sostenible-competitiva" target="_blank" rel="noopener" data-es="Ver fuente ↗">View source ↗</a></span>
           <span class="tag tag-regen" data-es="Regenerativo">Regenerative</span>
         </div>
       </div>
@@ -931,7 +935,7 @@ footer{
         <h3 class="card-title" data-es="La IFC invierte $2M en ProNuvo, productora de alimento para insectos en Guápiles, Costa Rica">IFC invests $2M in ProNuvo, a Costa Rican insect-feed producer in Guápiles</h3>
         <p class="card-excerpt" data-es="El financiamiento ayuda a ProNuvo a completar una planta industrial de alimento para insectos de 4,000 TM/año. La empresa cosecha larvas de mosca soldado negra nativas de Costa Rica, usando una fracción de la tierra, el tiempo y el agua de las fuentes de proteína convencionales.">The financing helps ProNuvo complete a 4,000 MT/year industrial insect-feed plant. The company harvests Black Soldier Fly larvae native to Costa Rica, using a fraction of the land, time, and water of conventional protein sources.</p>
         <div class="card-bottom">
-          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: IFC / Grupo Banco Mundial">Source: IFC / World Bank Group</span></span>
+          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: IFC / Grupo Banco Mundial">Source: IFC / World Bank Group</span> · <a class="card-source-link" href="https://www.ifc.org/en/pressroom/2024/sustainable-insect-based-protein-ifc-invests-in-pronuvo-to-boost-the-circular-economy-in-latin-america-and-the-caribbean" data-es-href="https://www.ifc.org/es/pressroom/2024/28235" target="_blank" rel="noopener" data-es="Ver fuente ↗">View source ↗</a></span>
           <span class="tag tag-insects" data-es="Proteína de Insectos">Insect Protein</span>
         </div>
       </div>
@@ -949,7 +953,7 @@ footer{
         <h3 class="card-title" data-es="Finca Aquiares: cómo una finca cafetalera costarricense de 600 hectáreas se volvió carbono neutral">Aquiares Estate: how a 600-hectare Costa Rican coffee farm became carbon neutral</h3>
         <p class="card-excerpt" data-es="La finca certificada por Rainforest Alliance, en las laderas del volcán Turrialba, alcanzó la neutralidad de carbono en 2016 y ahora captura más carbono del que emite — un modelo de café regenerativo que abarca tres generaciones de trabajadores.">The Rainforest Alliance Certified farm on the slopes of Turrialba Volcano achieved carbon neutrality in 2016 and now sequesters more carbon than it emits — a regenerative coffee model spanning three generations of workers.</p>
         <div class="card-bottom">
-          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: Rainforest Alliance">Source: Rainforest Alliance</span></span>
+          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: Rainforest Alliance">Source: Rainforest Alliance</span> · <a class="card-source-link" href="https://www.rainforest-alliance.org/in-the-field/regenerative-coffee-farming-in-costa-rica-now-and-into-the-future" target="_blank" rel="noopener" data-es="Ver fuente ↗">View source ↗</a></span>
           <span class="tag tag-regen" data-es="Regenerativo">Regenerative</span>
         </div>
       </div>
@@ -966,9 +970,9 @@ footer{
           <button type="button" class="card-share-btn" aria-label="Share this story" data-es-aria-label="Compartir esta historia" title="Share" data-es-title="Compartir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
         </div>
         <h3 class="card-title" data-es="La argentina Kilimo ha ahorrado 72 mil millones de litros de agua con riego impulsado por IA — ya está presente en 7 países">Argentina's Kilimo has saved 72 billion liters of water with AI-powered irrigation — now in 7 countries</h3>
-        <p class="card-excerpt" data-es="Kilimo combina datos satelitales, meteorológicos y de suelo para indicar a los agricultores cuándo y cuánto regar. Según su cofundadora, quienes la usan ahorran hasta un 30% de agua; la empresa ya llega a más de 2.000 agricultores en siete países, entre ellos Argentina, México y Chile.">Kilimo combines satellite, weather and soil data to tell farmers when and how much to irrigate. Its co-founder says users save up to 30% of water; the company has reached more than 2,000 farmers in seven countries, including Argentina, Mexico and Chile.</p>
+        <p class="card-excerpt" data-es="Kilimo combina datos satelitales, meteorológicos y de suelo para indicar a los agricultores cuándo y cuánto regar. Según Forbes Argentina, ya llegó a más de 2.000 agricultores en siete países y ayudó a ahorrar 72 mil millones de litros de agua; una ronda Serie A de US$7,5 millones le permitirá crecer en México, Chile y Argentina.">Kilimo combines satellite, weather and soil data to tell farmers when and how much to irrigate. According to Forbes Argentina, it has reached more than 2,000 farmers in seven countries and helped save 72 billion liters of water; a US$7.5 million Series A will help it grow in Mexico, Chile and Argentina.</p>
         <div class="card-bottom">
-          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: Forbes Argentina, AFP">Source: Forbes Argentina, AFP</span></span>
+          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: Forbes Argentina">Source: Forbes Argentina</span> · <a class="card-source-link" href="https://www.forbesargentina.com/negocios/kilimo-startup-usa-inteligencia-artificial-cuidar-agua-levanta-us-75-millones-n54747" target="_blank" rel="noopener" data-es="Ver fuente ↗">View source ↗</a></span>
           <span class="tag tag-tech" data-es="Tecnología Alimentaria">Food Tech</span>
         </div>
       </div>
@@ -986,7 +990,7 @@ footer{
         <h3 class="card-title" data-es="Los glaciares andinos se adelgazan un 35% más rápido que el promedio mundial — y 90 millones de personas dependen de ellos">Andean glaciers are thinning 35% faster than the global average — and 90 million people depend on them</h3>
         <p class="card-excerpt" data-es="Un informe de política de las universidades de Sheffield y Newcastle advierte que los glaciares andinos, que se adelgazan 0.7 metros al año, amenazan la seguridad hídrica y alimentaria de millones de personas río abajo — y algunas zonas de los Andes podrían quedar casi sin hielo hacia 2100.">A policy brief from the Universities of Sheffield and Newcastle warns that Andean glaciers, thinning by 0.7 meters a year, threaten the water and food security of millions of people downstream — and parts of the Andes could be almost ice-free by 2100.</p>
         <div class="card-bottom">
-          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: University of Sheffield">Source: University of Sheffield</span></span>
+          <span class="card-date"><time datetime="2026-06-27" data-es="27 jun 2026">Jun 27, 2026</time> · <span data-es="Fuente: University of Sheffield">Source: University of Sheffield</span> · <a class="card-source-link" href="https://sheffield.ac.uk/news/shrinking-andean-glaciers-threaten-water-supply-90-million-people-global-policy-makers-warned" target="_blank" rel="noopener" data-es="Ver fuente ↗">View source ↗</a></span>
           <span class="tag tag-water" data-es="Agua">Water</span>
         </div>
       </div>
@@ -1206,6 +1210,9 @@ function applyFilters(resetPage) {
   staticPage = Math.min(staticPage, pages);
   const onPage = new Set(matches.slice((staticPage - 1) * PER_PAGE, staticPage * PER_PAGE));
   cards.forEach(card => { card.style.display = onPage.has(card) ? '' : 'none'; });
+  // The featured story belongs to the unfiltered view: hide it while a topic, saved or search filter is on
+  const featured = document.querySelector('.featured-wrap');
+  if (featured) featured.style.display = (activeTag === 'all' && !terms.length) ? '' : 'none';
 
   // Empty state
   const empty = document.getElementById('no-results');
@@ -1265,6 +1272,19 @@ function updateTagCounts() {
   // ?q= opens the blog already filtered (used by the WebSite search markup on the home page)
   const initialQuery = new URLSearchParams(location.search).get('q');
   if (initialQuery) searchBox.value = initialQuery.slice(0, 100);
+  // ?tema= opens the blog on one topic (links from the home page's topic band and footer)
+  const initialTopic = new URLSearchParams(location.search).get('tema');
+  if (initialTopic && /^[a-z]+$/.test(initialTopic) && document.querySelector(`.filter-btn[data-tag="${initialTopic}"]`)) {
+    activeTag = initialTopic;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.tag === initialTopic));
+    // after the first render: show the filtered list and its active button (the bar scrolls sideways on phones)
+    requestAnimationFrame(() => {
+      document.getElementById('topics').scrollIntoView();
+      const btn = document.querySelector('.filter-btn.active');
+      const bar = btn && btn.parentElement;
+      if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2;
+    });
+  }
   searchBox.addEventListener('input', () => applyFilters(true));
   document.getElementById('pager-prev').addEventListener('click', () => goToStaticPage(-1));
   document.getElementById('pager-next').addEventListener('click', () => goToStaticPage(1));
@@ -1276,5 +1296,6 @@ function updateTagCounts() {
 <script src="share.js?v=5" defer></script>
 <script src="capture.js?v=1" defer></script>
 <script src="analytics.js?v=7" defer></script>
+<script src="mobile-nav.js?v=1" defer></script>
 </body>
 </html>

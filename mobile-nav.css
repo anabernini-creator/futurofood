@@ -1,0 +1,35 @@
+/*
+ * FuturoFood — menu button for phones and tablets (≤960px), where the header
+ * links (Stories, Directory, Topics, About, Advertise) are hidden by
+ * dir-cta.css. mobile-nav.js adds the button next to the EN/ES switch and
+ * toggles .mnav-open on the header.
+ */
+.mnav-top{display:flex;align-items:center;gap:.6rem}
+.mnav-btn{display:none}
+
+@media(max-width:960px){
+  .masthead .mnav-top{order:1;justify-self:end;gap:.4rem}
+  .mnav-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+    min-height:34px;padding:.3rem .55rem;background:transparent;color:#E8F5E0;
+    border:1px solid rgba(232,245,224,.25);font-family:'JetBrains Mono',monospace;
+    font-size:.6rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+  .mnav-btn:focus-visible{outline:2px solid #4ADE80;outline-offset:2px}
+  .mnav-icon{position:relative;width:14px;height:10px;display:inline-block}
+  .mnav-icon::before,.mnav-icon::after,.mnav-icon span{content:"";position:absolute;left:0;width:14px;height:2px;background:currentColor;transition:transform .2s,opacity .2s}
+  .mnav-icon::before{top:0}
+  .mnav-icon span{top:4px}
+  .mnav-icon::after{top:8px}
+  .masthead.mnav-open .mnav-icon::before{transform:translateY(4px) rotate(45deg)}
+  .masthead.mnav-open .mnav-icon span{opacity:0}
+  .masthead.mnav-open .mnav-icon::after{transform:translateY(-4px) rotate(-45deg)}
+  .masthead.mnav-open .mnav-btn{border-color:#4ADE80;color:#4ADE80}
+
+  .masthead.mnav-open .mast-nav{display:flex;flex-direction:column;align-items:stretch;gap:0;
+    grid-column:1/-1;order:3;border-top:1px solid rgba(232,245,224,.10);margin-top:.25rem}
+  .masthead.mnav-open .mast-nav a{display:block;padding:.85rem .25rem;font-size:.75rem;
+    border-bottom:1px solid rgba(232,245,224,.08)}
+  .masthead.mnav-open .mast-nav a:last-child{border-bottom:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .mnav-icon::before,.mnav-icon::after,.mnav-icon span{transition:none}
+}

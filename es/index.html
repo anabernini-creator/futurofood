@@ -52,6 +52,7 @@
 <link rel="stylesheet" href="/consent.css?v=1"/>
 <link rel="stylesheet" href="/wa-channel.css?v=2"/>
 <link rel="stylesheet" href="/dir-cta.css?v=1"/>
+<link rel="stylesheet" href="/mobile-nav.css?v=1"/>
 <style>
 /* ─── RESET ─── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -451,13 +452,16 @@ a{color:inherit;text-decoration:none}
   border-right:1px solid var(--border2);
 }
 .topic{
+  display:block;color:inherit;text-decoration:none;
   padding:1.25rem 1rem;
   border-right:1px solid var(--border);
-  cursor:default;
+  cursor:pointer;
   transition:background .2s;
 }
 .topic:last-child{border-right:none}
 .topic:hover{background:var(--panel2)}
+.topic:hover .topic-name{color:var(--green)}
+.topic:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 .topic-icon{font-size:1.4rem;display:block;margin-bottom:.5rem}
 .topic-name{
   font-family:var(--serif);
@@ -1049,36 +1053,36 @@ footer{
 
 <!-- TOPIC BAND -->
 <nav class="topic-band" id="topics" aria-label="Temas" data-es-aria-label="Temas" data-en-aria-label="Topics">
-  <div class="topic" data-tag="insects">
+  <a class="topic" href="/es/futurofood-blog?tema=insects" data-tag="insects">
     <span class="topic-icon">🦗</span>
     <span class="topic-name" data-es="Proteína de Insectos" data-en="Insect Protein">Proteína de Insectos</span>
     <span class="topic-count eyebrow" data-es="2 historias" data-en="2 stories">2 historias</span>
-  </div>
-  <div class="topic" data-tag="lab">
+  </a>
+  <a class="topic" href="/es/futurofood-blog?tema=lab" data-tag="lab">
     <span class="topic-icon">🧬</span>
     <span class="topic-name" data-es="Cultivado en Lab" data-en="Lab-Grown">Cultivado en Lab</span>
     <span class="topic-count eyebrow" data-es="1 historia" data-en="1 story">1 historia</span>
-  </div>
-  <div class="topic" data-tag="regen">
+  </a>
+  <a class="topic" href="/es/futurofood-blog?tema=regen" data-tag="regen">
     <span class="topic-icon">🌱</span>
     <span class="topic-name" data-es="Regenerativo" data-en="Regenerative">Regenerativo</span>
     <span class="topic-count eyebrow" data-es="4 historias" data-en="4 stories">4 historias</span>
-  </div>
-  <div class="topic" data-tag="ancestral">
+  </a>
+  <a class="topic" href="/es/futurofood-blog?tema=ancestral" data-tag="ancestral">
     <span class="topic-icon">🌽</span>
     <span class="topic-name" data-es="Ancestral" data-en="Ancestral">Ancestral</span>
     <span class="topic-count eyebrow" data-es="2 historias" data-en="2 stories">2 historias</span>
-  </div>
-  <div class="topic" data-tag="tech">
+  </a>
+  <a class="topic" href="/es/futurofood-blog?tema=tech" data-tag="tech">
     <span class="topic-icon">🤖</span>
     <span class="topic-name" data-es="Tecnología Alimentaria" data-en="Food Tech">Tecnología Alimentaria</span>
     <span class="topic-count eyebrow" data-es="7 historias" data-en="7 stories">7 historias</span>
-  </div>
-  <div class="topic" data-tag="water">
+  </a>
+  <a class="topic" href="/es/futurofood-blog?tema=water" data-tag="water">
     <span class="topic-icon">💧</span>
     <span class="topic-name" data-es="Agua" data-en="Water">Agua</span>
     <span class="topic-count eyebrow" data-es="2 historias" data-en="2 stories">2 historias</span>
-  </div>
+  </a>
 </nav>
 
 <!-- ARTICLES GRID -->
@@ -1232,7 +1236,7 @@ footer{
       </div>
       <div class="nl-stat">
         <div class="nl-stat-n">6</div>
-        <div class="nl-stat-l" data-es="Verticales cubiertas cada semana" data-en="Verticals covered every week">Verticales cubiertas cada semana</div>
+        <div class="nl-stat-l" data-es="Temas de innovación alimentaria" data-en="Food innovation topics">Temas de innovación alimentaria</div>
       </div>
     </div>
     <div class="nl-form">
@@ -1276,7 +1280,7 @@ footer{
     <div class="mf-cell">
       <span class="mf-icon">🔬</span>
       <span class="mf-label" data-es="Ciencia" data-en="Science">Ciencia</span>
-      <span class="mf-sub" data-es="Investigación de vanguardia en 6 verticales de innovación alimentaria" data-en="Cutting-edge research across 6 food innovation verticals">Investigación de vanguardia en 6 verticales de innovación alimentaria</span>
+      <span class="mf-sub" data-es="Historias de ciencia e innovación en 6 temas de la alimentación" data-en="Science and innovation stories across 6 food topics">Historias de ciencia e innovación en 6 temas de la alimentación</span>
     </div>
     <div class="mf-cell">
       <span class="mf-icon">🌾</span>
@@ -1303,12 +1307,12 @@ footer{
     <div class="footer-col">
       <div class="footer-col-title" data-es="Temas" data-en="Topics">Temas</div>
       <div class="footer-links">
-        <a href="#topics" data-es="Proteína de Insectos" data-en="Insect Protein">Proteína de Insectos</a>
-        <a href="#topics" data-es="Cultivado en Lab" data-en="Lab-Grown">Cultivado en Lab</a>
-        <a href="#topics" data-es="Regenerativo" data-en="Regenerative">Regenerativo</a>
-        <a href="#topics" data-es="Sabiduría Ancestral" data-en="Ancestral Wisdom">Sabiduría Ancestral</a>
-        <a href="#topics" data-es="Tecnología Alimentaria & IA" data-en="Food Tech &amp; AI">Tecnología Alimentaria & IA</a>
-        <a href="#topics" data-es="Agua & Clima" data-en="Water &amp; Climate">Agua & Clima</a>
+        <a href="/es/futurofood-blog?tema=insects" data-es="Proteína de Insectos" data-en="Insect Protein">Proteína de Insectos</a>
+        <a href="/es/futurofood-blog?tema=lab" data-es="Cultivado en Lab" data-en="Lab-Grown">Cultivado en Lab</a>
+        <a href="/es/futurofood-blog?tema=regen" data-es="Regenerativo" data-en="Regenerative">Regenerativo</a>
+        <a href="/es/futurofood-blog?tema=ancestral" data-es="Sabiduría Ancestral" data-en="Ancestral Wisdom">Sabiduría Ancestral</a>
+        <a href="/es/futurofood-blog?tema=tech" data-es="Tecnología Alimentaria & IA" data-en="Food Tech &amp; AI">Tecnología Alimentaria & IA</a>
+        <a href="/es/futurofood-blog?tema=water" data-es="Agua & Clima" data-en="Water &amp; Climate">Agua & Clima</a>
       </div>
     </div>
     <div class="footer-col">
@@ -1348,5 +1352,6 @@ footer{
 <script src="/share.js?v=5" defer></script>
 <script src="/capture.js?v=1" defer></script>
 <script src="/analytics.js?v=7" defer></script>
+<script src="/mobile-nav.js?v=1" defer></script>
 </body>
 </html>
