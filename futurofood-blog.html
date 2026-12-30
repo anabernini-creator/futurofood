@@ -1210,6 +1210,9 @@ function applyFilters(resetPage) {
   staticPage = Math.min(staticPage, pages);
   const onPage = new Set(matches.slice((staticPage - 1) * PER_PAGE, staticPage * PER_PAGE));
   cards.forEach(card => { card.style.display = onPage.has(card) ? '' : 'none'; });
+  // The featured story belongs to the unfiltered view: hide it while a topic, saved or search filter is on
+  const featured = document.querySelector('.featured-wrap');
+  if (featured) featured.style.display = (activeTag === 'all' && !terms.length) ? '' : 'none';
 
   // Empty state
   const empty = document.getElementById('no-results');
